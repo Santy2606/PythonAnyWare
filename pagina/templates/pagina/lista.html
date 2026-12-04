@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Tareas</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 20px; background: #f4f6f8; }
+        h1 { color: #2c3e50; }
+        form.nueva { display: flex; flex-direction: column; gap: 8px; background: white; padding: 16px; border-radius: 8px; }
+        input, textarea { padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        button { padding: 8px 12px; border: none; border-radius: 4px; cursor: pointer; background: #3498db; color: white; }
+        button.eliminar { background: #e74c3c; }
+        ul { list-style: none; padding: 0; }
+        li { background: white; margin: 8px 0; padding: 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; }
+        .completada { text-decoration: line-through; color: #888; }
+        .acciones { display: flex; gap: 6px; }
+    </style>
+</head>
+<body>
+    <h1>Mis Tareas</h1>
+
+    <form class="nueva" method="post">
+        {% csrf_token %}
+        <input type="text" name="titulo" placeholder="Título de la tarea" required>
+        <textarea name="descripcion" placeholder="Descripción (opcional)"></textarea>
+        <button type="submit">Agregar tarea</button>
+    </form>
+
+    <ul>
+        {% for tarea in tareas %}
+        <li>
+            <div>
+                <strong class="{% if tarea.completada %}completada{% endif %}">{{ tarea.titulo }}</strong>
+                <br><small>{{ tarea.descripcion }}</small>
+            </div>
+            <div class="acciones">
+                <form method="post" action="{% url 'alternar_tarea' tarea.pk %}">
+                    {% csrf_token %}
+                    <button type="submit">{% if tarea.completada %}Deshacer{% else %}Hecha{% endif %}</button>
+                </form>
+                <form method="post" action="{% url 'eliminar_tarea' tarea.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="eliminar">Borrar</button>
+                </form>
+            </div>
+        </li>
+        {% empty %}
+        <li>No hay tareas todavía.</li>
+        {% endfor %}
+    </ul>
+</body>
+</html>
